@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  --ks-navy: #0B2B4C;
+  --ks-dark-navy: #082440;
+  --ks-blue: #0755B8;
+  --ks-green: #0FA968;
+  --ks-light-green: #E7F7EF;
+  --ks-bg: #F4F7FA;
+  --ks-card: #FFFFFF;
+  --ks-border: #DFE6EE;
+  --ks-text: #142B45;
+  --ks-muted: #64748B;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--ks-bg);
+    color: var(--ks-text);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Dedicated Thermal Receipt & Barcode Label Print Layout */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+
+  @page a4-sheet {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.has-print-portal #root {
+    display: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .receipt-paper-58 {
+    width: 54mm !important;
+    max-width: 54mm !important;
+    margin: 0 auto !important;
+    font-size: 10px !important;
+    line-height: 1.3 !important;
+  }
+
+  .receipt-paper-80 {
+    width: 74mm !important;
+    max-width: 74mm !important;
+    margin: 0 auto !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  .barcode-label-sheet {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 3mm !important;
+  }
+
+  .barcode-label-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    border: 1px dashed #94a3b8 !important;
+  }
+
+  .a4-barcode-sheet {
+    page: a4-sheet;
+    display: grid !important;
+    width: 100% !important;
+    gap: 3mm !important;
+  }
+
+  .a4-barcode-sheet-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .a4-barcode-sheet-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
