@@ -27,6 +27,7 @@ interface ProductsProps {
 interface ProductFormState {
   product_name: string;
   category: string;
+  unit_qty: string;
   unit: string;
   purchase_price: string;
   selling_price: string;
@@ -38,9 +39,29 @@ interface ProductFormState {
   status: 'ACTIVE' | 'INACTIVE';
 }
 
+const COMMON_UNITS = ['pcs', 'kg', 'g', 'L', 'ml', 'pack', 'box', 'dozen', 'bottle', 'bag'];
+
+function parseUnitValue(rawUnit: string | null): { unit_qty: string; unit: string } {
+  const trimmed = (rawUnit || '').trim();
+  if (!trimmed) return { unit_qty: '', unit: '' };
+  const match = trimmed.match(/^(\d+(?:\.\d+)?)\s+(.+)$/);
+  if (match) {
+    return { unit_qty: match[1], unit: match[2].trim() };
+  }
+  return { unit_qty: '', unit: trimmed };
+}
+
+function formatUnitValue(unitQty: string, unit: string): string {
+  const q = unitQty.trim();
+  const u = unit.trim();
+  if (q && u) return `${q} ${u}`;
+  return u || q;
+}
+
 const EMPTY_FORM: ProductFormState = {
   product_name: '',
   category: '',
+  unit_qty: '',
   unit: '',
   purchase_price: '',
   selling_price: '',
@@ -143,11 +164,13 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
   };
 
   const openEditModal = (product: Product) => {
+    const parsedUnit = parseUnitValue(product.unit);
     setEditingProduct(product);
     setForm({
       product_name: product.product_name,
       category: product.category || '',
-      unit: product.unit || '',
+      unit_qty: parsedUnit.unit_qty,
+      unit: parsedUnit.unit,
       purchase_price: String(product.purchase_price),
       selling_price: String(product.selling_price),
       opening_stock: String(product.stock_qty),
@@ -183,13 +206,14 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
     }
 
     setSaving(true);
+    const combinedUnit = formatUnitValue(form.unit_qty, form.unit);
     try {
       let saved: Product;
       if (editingProduct) {
         saved = await productService.update(editingProduct.id, {
           product_name: form.product_name,
           category: form.category || null,
-          unit: form.unit || null,
+          unit: combinedUnit || null,
           purchase_price: Number(form.purchase_price) || 0,
           selling_price: Number(form.selling_price) || 0,
           min_stock: Number(form.min_stock) || 0,
@@ -203,7 +227,7 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
         saved = await productService.create({
           product_name: form.product_name,
           category: form.category,
-          unit: form.unit || undefined,
+          unit: combinedUnit || undefined,
           purchase_price: Number(form.purchase_price) || 0,
           selling_price: Number(form.selling_price) || 0,
           opening_stock: Number(form.opening_stock) || 0,
@@ -318,6 +342,7 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
             }`}
           >
             {Number(p.stock_qty)}
+            {p.unit ? <span className="ml-1 text-[11px] font-medium text-[#64748B]">({p.unit})</span> : null}
           </span>
         );
       },
@@ -527,15 +552,32 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#142B45]">
-                Unit (Optional)
+                Quantity in Unit &amp; Unit
               </label>
-              <input
-                type="text"
-                value={form.unit}
-                onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
-                placeholder="pcs, kg, L, pack..."
-                className="w-full rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm text-[#142B45] focus:border-[#0755B8] focus:outline-none"
-              />
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  min="0"
+                  step="0.001"
+                  value={form.unit_qty}
+                  onChange={(e) => setForm((f) => ({ ...f, unit_qty: e.target.value }))}
+                  placeholder="How many (e.g. 500, 12)"
+                  className="font-mono-num w-1/2 rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm text-[#142B45] focus:border-[#0755B8] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  list="product-unit-options"
+                  value={form.unit}
+                  onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
+                  placeholder="pcs, kg, g, L..."
+                  className="w-1/2 rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm text-[#142B45] focus:border-[#0755B8] focus:outline-none"
+                />
+                <datalist id="product-unit-options">
+                  {COMMON_UNITS.map((u) => (
+                    <option key={u} value={u} />
+                  ))}
+                </datalist>
+              </div>
             </div>
 
             <div>
@@ -571,7 +613,7 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
             {!editingProduct && (
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[#142B45]">
-                  Opening Stock
+                  Opening Stock Quantity ({form.unit.trim() || 'units'})
                 </label>
                 <input
                   type="number"
@@ -579,6 +621,7 @@ export function Products({ refreshToken, openAddSignal, onChanged }: ProductsPro
                   step="0.001"
                   value={form.opening_stock}
                   onChange={(e) => setForm((f) => ({ ...f, opening_stock: e.target.value }))}
+                  placeholder="How many in stock"
                   className="font-mono-num w-full rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm text-[#142B45] focus:border-[#0755B8] focus:outline-none"
                 />
               </div>

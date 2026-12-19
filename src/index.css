@@ -34,6 +34,72 @@
   }
 }
 
+@keyframes loginCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes loginFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes loginOrbFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(8px, -10px) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes loginShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes loginBtnShine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(240%) skewX(-20deg); }
+}
+
+.animate-login-card {
+  animation: loginCardEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-login-item {
+  animation: loginFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-login-orb {
+  animation: loginOrbFloat 6s ease-in-out infinite;
+}
+
+.animate-login-shake {
+  animation: loginShake 0.4s ease-in-out both;
+}
+
+.animate-btn-shine {
+  animation: loginBtnShine 3.2s ease-in-out infinite;
+}
+
 /* Dedicated Thermal Receipt & Barcode Label Print Layout */
 @media print {
   @page {

@@ -27,6 +27,7 @@ interface AuthContextValue {
   dismissNotification: (id: string) => void;
   signIn: (email: string, password: string, expectedRole?: UserRole) => Promise<void>;
   bootstrapAdmin: (params: { email: string; password: string; fullName: string }) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshSettings: () => Promise<void>;
 }
@@ -184,6 +185,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await signIn(cleanEmail, params.password, 'ADMIN');
   };
 
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    if (!user?.email) {
+      throw new Error('No authenticated user found.');
+    }
+    if (!currentPassword) {
+      throw new Error('Current password is required.');
+    }
+    if (newPassword.length < 6) {
+      throw new Error('New password must be at least 6 characters.');
+    }
+    if (newPassword === currentPassword) {
+      throw new Error('New password must be different from your current password.');
+    }
+
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword,
+    });
+    if (verifyError) {
+      throw new Error('Current password is incorrect.');
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+    if (updateError) {
+      throw new Error(updateError.message || 'Failed to update password.');
+    }
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
@@ -206,6 +237,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dismissNotification,
         signIn,
         bootstrapAdmin,
+        changePassword,
         signOut,
         refreshSettings,
       }}

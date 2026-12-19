@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Eye,
+  EyeOff,
+  KeyRound,
   Save,
   Shield,
   Store,
@@ -11,7 +14,7 @@ import { useAuth } from '../hooks/useAuth';
 import { settingsService } from '../services/settingsService';
 
 export function Settings() {
-  const { settings, refreshSettings, notify, isAdmin } = useAuth();
+  const { settings, refreshSettings, notify, isAdmin, changePassword, user } = useAuth();
   const [form, setForm] = useState<ShopSettingsMap>(settings);
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -23,6 +26,12 @@ export function Settings() {
   const [newStaffPassword, setNewStaffPassword] = useState('');
   const [newStaffRole, setNewStaffRole] = useState<UserRole>('CASHIER');
   const [creatingStaff, setCreatingStaff] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   useEffect(() => {
     setForm(settings);
@@ -103,6 +112,31 @@ export function Settings() {
       await loadProfiles();
     } catch (err: unknown) {
       notify('error', err instanceof Error ? err.message : 'Failed to update staff.');
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      notify('error', 'New password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      notify('error', 'New password and confirmation do not match.');
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      await changePassword(currentPassword, newPassword);
+      notify('success', 'Admin password updated successfully.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to update password.');
+    } finally {
+      setUpdatingPassword(false);
     }
   };
 
@@ -430,6 +464,82 @@ export function Settings() {
             </div>
           )}
         </div>
+      </section>
+
+      {/* Admin Password Change */}
+      <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)]">
+        <div className="flex items-center justify-between bg-[#0B2B4C] px-4 py-3 text-white">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4" />
+            <h2 className="text-sm font-bold">Change Admin Password</h2>
+          </div>
+          {user?.email && (
+            <span className="text-xs text-slate-300">{user.email}</span>
+          )}
+        </div>
+
+        <form onSubmit={handleChangePassword} className="space-y-4 p-4">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Current Password</label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="Enter current password"
+                autoComplete="current-password"
+                className="w-full rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">New Password</label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                autoComplete="new-password"
+                className="w-full rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Confirm New Password</label>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter new password"
+                autoComplete="new-password"
+                className="w-full rounded-lg border border-[#DFE6EE] px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPasswords((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] hover:text-[#0B2B4C]"
+            >
+              {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              <span>{showPasswords ? 'Hide passwords' : 'Show passwords'}</span>
+            </button>
+
+            <button
+              type="submit"
+              disabled={updatingPassword}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0755B8] px-5 py-2 text-xs font-bold text-white hover:bg-[#06479C] disabled:opacity-50"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              <span>{updatingPassword ? 'Updating...' : 'Update Password'}</span>
+            </button>
+          </div>
+        </form>
       </section>
     </div>
   );

@@ -4,6 +4,7 @@ import {
   Bell,
   Calendar,
   ChevronDown,
+  KeyRound,
   LogOut,
   Menu,
   RefreshCw,
@@ -171,6 +172,19 @@ export function Header({
                   <p className="font-semibold text-[#0B2B4C]">{profile?.full_name || 'Staff'}</p>
                   <p className="text-xs text-[#64748B]">Role: {profile?.role || 'CASHIER'}</p>
                 </div>
+                {profile?.role === 'ADMIN' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onNavigate('settings');
+                    }}
+                    className="flex w-full items-center gap-2 px-4 py-2 text-left text-[#142B45] hover:bg-[#F4F7FA]"
+                  >
+                    <KeyRound className="h-4 w-4 text-[#0755B8]" />
+                    <span>Change Password</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

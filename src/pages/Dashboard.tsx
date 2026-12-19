@@ -176,16 +176,16 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
       {/* Row 2: Recent Sales + Best-Selling Products */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Recent Sales */}
-        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] lg:col-span-7">
+        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] transition-all duration-300 hover:border-[#CBD5E1] hover:shadow-[0_10px_28px_rgba(11,43,76,0.08)] lg:col-span-7">
           <div className="flex items-center justify-between bg-[#0B2B4C] px-4 py-3 text-white">
             <h2 className="text-base font-bold">Recent Sales</h2>
             <button
               type="button"
               onClick={() => onNavigate('sales')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-200 hover:text-white"
+              className="group inline-flex items-center gap-1 text-xs font-semibold text-slate-200 transition-colors hover:text-white"
             >
               <span>View All</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
 
@@ -208,7 +208,7 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
                 </thead>
                 <tbody className="divide-y divide-[#DFE6EE]">
                   {summary.recentSales.map((sale) => (
-                    <tr key={sale.id} className="hover:bg-[#F4F7FA]/70">
+                    <tr key={sale.id} className="transition-colors duration-200 hover:bg-[#EFF6FF]/75">
                       <td className="font-mono-num whitespace-nowrap px-4 py-2.5 font-semibold text-[#0B2B4C]">
                         {sale.bill_no}
                       </td>
@@ -252,16 +252,16 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
         </section>
 
         {/* Best-Selling Products */}
-        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] lg:col-span-5">
+        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] transition-all duration-300 hover:border-[#CBD5E1] hover:shadow-[0_10px_28px_rgba(11,43,76,0.08)] lg:col-span-5">
           <div className="flex items-center justify-between bg-[#0B2B4C] px-4 py-3 text-white">
             <h2 className="text-base font-bold">Best-Selling Products</h2>
             <button
               type="button"
               onClick={() => onNavigate('reports')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-200 hover:text-white"
+              className="group inline-flex items-center gap-1 text-xs font-semibold text-slate-200 transition-colors hover:text-white"
             >
               <span>View All</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
 
@@ -274,25 +274,30 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
               summary.bestSelling.map((prod) => {
                 const pct = Math.min(100, Math.round((prod.qty_sold / maxBestQty) * 100));
                 return (
-                  <div key={prod.product_id} className="flex items-center gap-3.5 py-2.5 first:pt-0 last:pb-0">
+                  <div
+                    key={prod.product_id}
+                    className="group flex items-center gap-3.5 rounded-lg px-2 py-2.5 transition-all duration-200 first:pt-2 last:pb-2 hover:translate-x-1 hover:bg-[#F4F7FA]/80"
+                  >
                     <div className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#DFE6EE] bg-[#F4F7FA]">
                       {prod.image_url ? (
                         <img
                           src={prod.image_url}
                           alt={prod.product_name}
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (
-                        <Package className="h-5 w-5 text-[#64748B]" />
+                        <Package className="h-5 w-5 text-[#64748B] transition-transform duration-300 group-hover:scale-110" />
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-[#0B2B4C]">{prod.product_name}</p>
+                      <p className="truncate text-sm font-bold text-[#0B2B4C] transition-colors group-hover:text-[#0755B8]">
+                        {prod.product_name}
+                      </p>
                       <p className="font-mono-num text-xs text-[#64748B]">{prod.qty_sold} sold</p>
                       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                         <div
-                          className="h-full rounded-full bg-[#0755B8]"
+                          className="h-full rounded-full bg-[#0755B8] transition-all duration-300 group-hover:bg-[#0B66E4]"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -308,7 +313,7 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
       {/* Row 3: Weekly Sales Chart + Quick Actions */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Weekly Sales Chart */}
-        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] lg:col-span-7">
+        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] transition-all duration-300 hover:border-[#CBD5E1] hover:shadow-[0_10px_28px_rgba(11,43,76,0.08)] lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0B2B4C] px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-slate-200" />
@@ -343,7 +348,7 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
         </section>
 
         {/* Quick Actions */}
-        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] lg:col-span-5">
+        <section className="overflow-hidden rounded-xl border border-[#DFE6EE] bg-white shadow-[0_2px_8px_rgba(11,43,76,0.04)] transition-all duration-300 hover:border-[#CBD5E1] hover:shadow-[0_10px_28px_rgba(11,43,76,0.08)] lg:col-span-5">
           <div className="flex items-center gap-2 bg-[#0B2B4C] px-4 py-3 text-white">
             <Zap className="h-4 w-4 text-slate-200" />
             <h2 className="text-base font-bold">Quick Actions</h2>
@@ -354,9 +359,9 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
               <button
                 type="button"
                 onClick={() => onNavigate('billing')}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl bg-[#082440] px-4 py-6 text-white shadow-sm transition-colors hover:bg-[#0B2B4C]"
+                className="group flex flex-col items-center justify-center gap-2 rounded-xl bg-[#082440] px-4 py-6 text-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:bg-[#0B2B4C] hover:shadow-md active:scale-[0.98]"
               >
-                <Plus className="h-7 w-7" />
+                <Plus className="h-7 w-7 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110" />
                 <span className="text-sm font-bold">New Bill</span>
               </button>
 
@@ -369,9 +374,9 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
                     onNavigate('products');
                   }
                 }}
-                className="flex flex-col items-center justify-center gap-2 rounded-xl bg-[#A3CEF8] px-4 py-6 text-[#0B2B4C] shadow-sm transition-colors hover:bg-[#8EC2F6]"
+                className="group flex flex-col items-center justify-center gap-2 rounded-xl bg-[#A3CEF8] px-4 py-6 text-[#0B2B4C] shadow-sm transition-all duration-200 hover:-translate-y-1 hover:bg-[#8EC2F6] hover:shadow-md active:scale-[0.98]"
               >
-                <Package className="h-7 w-7" />
+                <Package className="h-7 w-7 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110" />
                 <span className="text-sm font-bold">Add Product</span>
               </button>
             </div>
@@ -380,18 +385,18 @@ export function Dashboard({ refreshToken, onNavigate, onOpenNewProduct }: Dashbo
               <button
                 type="button"
                 onClick={() => onNavigate('stock')}
-                className="flex items-center justify-center gap-2 rounded-lg border border-[#DFE6EE] bg-[#F4F7FA] px-3 py-2.5 text-xs font-semibold text-[#0B2B4C] hover:bg-slate-200/70"
+                className="group flex items-center justify-center gap-2 rounded-lg border border-[#DFE6EE] bg-[#F4F7FA] px-3 py-2.5 text-xs font-semibold text-[#0B2B4C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0755B8]/40 hover:bg-slate-200/70 hover:shadow-xs active:scale-[0.98]"
               >
-                <Boxes className="h-4 w-4 text-[#0755B8]" />
+                <Boxes className="h-4 w-4 text-[#0755B8] transition-transform duration-200 group-hover:scale-110" />
                 <span>View Stock</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('reports')}
-                className="flex items-center justify-center gap-2 rounded-lg border border-[#DFE6EE] bg-[#F4F7FA] px-3 py-2.5 text-xs font-semibold text-[#0B2B4C] hover:bg-slate-200/70"
+                className="group flex items-center justify-center gap-2 rounded-lg border border-[#DFE6EE] bg-[#F4F7FA] px-3 py-2.5 text-xs font-semibold text-[#0B2B4C] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0FA968]/40 hover:bg-slate-200/70 hover:shadow-xs active:scale-[0.98]"
               >
-                <BarChart3 className="h-4 w-4 text-[#0FA968]" />
+                <BarChart3 className="h-4 w-4 text-[#0FA968] transition-transform duration-200 group-hover:scale-110" />
                 <span>View Reports</span>
               </button>
             </div>
