@@ -19,7 +19,20 @@ export default defineConfig(() => {
       allowedHosts: ['.onrender.com'],
     },
     build: {
-      chunkSizeWarningLimit: 1500,
+      sourcemap: false,
+      chunkSizeWarningLimit: 1000,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('react-dom') || id.includes('/react/')) return 'react-vendor';
+              if (id.includes('@supabase')) return 'supabase';
+              if (id.includes('chart.js')) return 'charts';
+              if (id.includes('lucide-react')) return 'icons';
+            }
+          },
+        },
+      },
     },
   };
 });

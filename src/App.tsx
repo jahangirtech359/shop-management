@@ -1,20 +1,22 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AuthProvider, useAuth } from './hooks/useAuth';
 import { PageKey } from './types';
-import { supabase } from './lib/supabase';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Notification } from './components/Notification';
 import { LoadingState } from './components/LoadingState';
-import { Login } from './pages/Login';
-import { Dashboard } from './pages/Dashboard';
-import { Billing } from './pages/Billing';
-import { Products } from './pages/Products';
-import { Stock } from './pages/Stock';
-import { Sales } from './pages/Sales';
-import { Payments } from './pages/Payments';
-import { Reports } from './pages/Reports';
-import { Settings } from './pages/Settings';
+import { ErrorBoundary } from './components/ErrorBoundary';
+
+const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const Billing = lazy(() => import('./pages/Billing').then((m) => ({ default: m.Billing })));
+const Products = lazy(() => import('./pages/Products').then((m) => ({ default: m.Products })));
+const Stock = lazy(() => import('./pages/Stock').then((m) => ({ default: m.Stock })));
+const Sales = lazy(() => import('./pages/Sales').then((m) => ({ default: m.Sales })));
+const Payments = lazy(() => import('./pages/Payments').then((m) => ({ default: m.Payments })));
+const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 
 function AppShell() {
   const {
@@ -96,7 +98,17 @@ function AppShell() {
   if (!user) {
     return (
       <>
-        <Login />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#030712] p-6">
+              <div className="w-full max-w-sm">
+                <LoadingState label="Loading login..." />
+              </div>
+            </div>
+          }
+        >
+          <Login />
+        </Suspense>
         <Notification items={notifications} onDismiss={dismissNotification} />
       </>
     );
@@ -148,40 +160,42 @@ function AppShell() {
         />
 
         <main className="min-w-0 flex-1 p-4 lg:overflow-y-auto lg:p-6">
-          {activePage === 'dashboard' && (
-            <Dashboard
-              refreshToken={refreshToken}
-              onNavigate={handleNavigate}
-              onOpenNewProduct={handleOpenNewProduct}
-            />
-          )}
-          {activePage === 'billing' && (
-            <Billing refreshToken={refreshToken} onBillCompleted={loadAlertCounts} />
-          )}
-          {activePage === 'products' && (
-            <Products
-              refreshToken={refreshToken}
-              openAddSignal={openAddProductSignal}
-              onChanged={loadAlertCounts}
-            />
-          )}
-          {activePage === 'stock' && (
-            <Stock refreshToken={refreshToken} onChanged={loadAlertCounts} />
-          )}
-          {activePage === 'sales' && (
-            <Sales refreshToken={refreshToken} onChanged={loadAlertCounts} />
-          )}
-          {activePage === 'payments' && (
-            <Payments
-              refreshToken={refreshToken}
-              onChanged={loadAlertCounts}
-              onGoToSalesForRefund={() => handleNavigate('sales')}
-            />
-          )}
-          {activePage === 'reports' && (
-            <Reports refreshToken={refreshToken} onChanged={loadAlertCounts} />
-          )}
-          {activePage === 'settings' && <Settings />}
+          <Suspense fallback={<LoadingState label="Loading view..." />}>
+            {activePage === 'dashboard' && (
+              <Dashboard
+                refreshToken={refreshToken}
+                onNavigate={handleNavigate}
+                onOpenNewProduct={handleOpenNewProduct}
+              />
+            )}
+            {activePage === 'billing' && (
+              <Billing refreshToken={refreshToken} onBillCompleted={loadAlertCounts} />
+            )}
+            {activePage === 'products' && (
+              <Products
+                refreshToken={refreshToken}
+                openAddSignal={openAddProductSignal}
+                onChanged={loadAlertCounts}
+              />
+            )}
+            {activePage === 'stock' && (
+              <Stock refreshToken={refreshToken} onChanged={loadAlertCounts} />
+            )}
+            {activePage === 'sales' && (
+              <Sales refreshToken={refreshToken} onChanged={loadAlertCounts} />
+            )}
+            {activePage === 'payments' && (
+              <Payments
+                refreshToken={refreshToken}
+                onChanged={loadAlertCounts}
+                onGoToSalesForRefund={() => handleNavigate('sales')}
+              />
+            )}
+            {activePage === 'reports' && (
+              <Reports refreshToken={refreshToken} onChanged={loadAlertCounts} />
+            )}
+            {activePage === 'settings' && <Settings />}
+          </Suspense>
         </main>
       </div>
 
@@ -190,10 +204,37 @@ function AppShell() {
   );
 }
 
+function MissingConfigNotice() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F7FA] p-4">
+      <div className="w-full max-w-lg rounded-2xl border border-[#DFE6EE] bg-white p-6 shadow-lg">
+        <h1 className="font-display text-lg font-bold text-[#0B2B4C]">
+          Supabase Configuration Required
+        </h1>
+        <p className="mt-2 text-sm text-[#64748B]">
+          Missing <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">VITE_SUPABASE_URL</code> or{' '}
+          <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">VITE_SUPABASE_PUBLISHABLE_KEY</code>.
+        </p>
+        <p className="mt-2 text-xs text-[#64748B]">
+          Copy <code className="rounded bg-slate-100 px-1 py-0.5">.env.example</code> to{' '}
+          <code className="rounded bg-slate-100 px-1 py-0.5">.env.local</code> (or set them in your
+          hosting environment) and restart the server.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   return (
-    <AuthProvider>
-      <AppShell />
-    </AuthProvider>
+    <ErrorBoundary>
+      {isSupabaseConfigured ? (
+        <AuthProvider>
+          <AppShell />
+        </AuthProvider>
+      ) : (
+        <MissingConfigNotice />
+      )}
+    </ErrorBoundary>
   );
 }
