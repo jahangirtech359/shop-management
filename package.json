@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite --port 3000 --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --port 3000 --host 0.0.0.0",
+    "start": "vite preview",
+    "preview": "vite preview",
     "clean": "node -e \"import('fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
     "lint": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

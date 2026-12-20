@@ -16,6 +16,8 @@ export default defineConfig(() => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
     preview: {
+      host: '0.0.0.0',
+      port: Number(process.env.PORT) || 3000,
       allowedHosts: ['.onrender.com'],
     },
     build: {
